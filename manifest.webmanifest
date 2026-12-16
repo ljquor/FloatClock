@@ -1,0 +1,10 @@
+{
+  "name": "Float Clock",
+  "short_name": "Float Clock",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#07060b",
+  "theme_color": "#07060b",
+  "icons": [{"src":"icons/float.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+}
