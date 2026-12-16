@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07060b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Float Clock">
+<link rel="apple-touch-icon" href="icons/float.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Float Clock</title>
+<style>
+:root{color-scheme:dark;--ink:#07060b}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;touch-action:manipulation}
+body{min-height:100dvh;user-select:none;-webkit-user-select:none}
+.scene{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#171321 0%,#0b0911 42%,#050408 100%);display:grid;place-items:center;padding:env(safe-area-inset-top) 4vw env(safe-area-inset-bottom)}
+.aurora{position:absolute;inset:-30%;pointer-events:none;filter:blur(55px);opacity:.72}
+.orb{position:absolute;border-radius:50%;mix-blend-mode:screen;will-change:transform}
+.o1{width:47vw;height:47vw;left:2%;top:10%;background:radial-gradient(circle at 35% 35%,#d77affaa,#7a36dd33 54%,transparent 72%);animation:floatA 18s ease-in-out infinite alternate}
+.o2{width:55vw;height:55vw;right:0;bottom:0;background:radial-gradient(circle at 45% 40%,#54e8ff99,#2363d933 55%,transparent 73%);animation:floatB 22s ease-in-out infinite alternate}
+.o3{width:34vw;height:34vw;right:23%;top:4%;background:radial-gradient(circle,#ff7fbd66,transparent 70%);animation:floatC 16s ease-in-out infinite alternate}
+@keyframes floatA{to{transform:translate(17vw,13vh) scale(1.2)}}@keyframes floatB{to{transform:translate(-15vw,-12vh) scale(.86)}}@keyframes floatC{to{transform:translate(-8vw,15vh) scale(1.25)}}
+.content{position:relative;z-index:2;width:100%;display:flex;flex-direction:column;align-items:center;transform:translateY(-1.5vh)}
+.time{display:flex;align-items:center;justify-content:center;gap:clamp(1px,.45vw,7px);width:100%;white-space:nowrap;line-height:1}
+.digit{display:inline-flex;align-items:center;justify-content:center;font-size:clamp(78px,22vw,190px);font-weight:200;letter-spacing:-.09em;min-width:.53em;padding:0 .025em .06em;color:transparent;background-clip:text;-webkit-background-clip:text;filter:drop-shadow(0 0 12px #b9a1ff36) drop-shadow(0 0 32px #8c70ff20);animation:digitFloat var(--dur,6s) ease-in-out infinite alternate;transform-origin:50% 60%;will-change:transform}
+.digit:nth-child(6n+1){background-image:linear-gradient(155deg,#fff9e9 2%,#ffe0a8 29%,#ff9eaa 66%,#d98cff 100%)}.digit:nth-child(6n+2){background-image:linear-gradient(155deg,#efffff 0%,#9af4ff 34%,#7ba9ff 70%,#a78cff 100%)}.digit:nth-child(6n+3){background-image:linear-gradient(155deg,#fff5fb 0%,#ffb4d8 38%,#d18bff 72%,#9f9bff 100%)}.digit:nth-child(6n+4){background-image:linear-gradient(155deg,#fffde9 0%,#e4ffb8 35%,#7de9d4 72%,#74cfff 100%)}.digit:nth-child(6n+5){background-image:linear-gradient(155deg,#fff5df 0%,#ffc78d 35%,#ff8eaa 72%,#c78dff 100%)}.digit:nth-child(6n){background-image:linear-gradient(155deg,#f3f0ff 0%,#b7a8ff 38%,#83c8ff 72%,#a0ffe8 100%)}
+.digit:nth-child(2n){animation-delay:-2.3s;transform:translateY(4px) rotate(.5deg)}.digit:nth-child(3n){animation-delay:-4.1s;transform:translateY(-3px) rotate(-.4deg)}
+@keyframes digitFloat{0%{translate:0 -5px;rotate:-.7deg;scale:.992}100%{translate:0 6px;rotate:.7deg;scale:1.012}}
+.separator{font-size:clamp(66px,17vw,145px);font-weight:200;color:#ffffffa8;opacity:.76;margin:0 -.045em .12em;animation:pulse 2.8s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}
+.date{margin-top:clamp(19px,4vh,36px);font-size:clamp(13px,3.5vw,18px);font-weight:500;letter-spacing:.13em;color:#ffffff9c;text-shadow:0 1px 18px #000}
+.controls{position:absolute;z-index:5;bottom:calc(env(safe-area-inset-bottom) + 17px);left:0;right:0;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 12px;opacity:.2;transition:opacity .25s}.controls:active,.controls:focus-within{opacity:1}
+button{border:1px solid #ffffff30;background:#ffffff12;color:#fff;border-radius:99px;padding:10px 13px;font-size:12px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.hint{position:absolute;top:calc(env(safe-area-inset-top) + 13px);z-index:4;color:#ffffff35;font-size:9px;letter-spacing:.23em}body.clean .controls,body.clean .hint{opacity:0;pointer-events:none}
+@media (orientation:landscape){.content{transform:translateY(-1vh)}.digit{font-size:clamp(80px,20vw,210px)}.date{margin-top:3vh}}@media (prefers-reduced-motion:reduce){.orb,.digit,.separator{animation:none}}
+</style>
+</head>
+<body>
+<main class="scene" id="scene"><div class="aurora"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i></div><div class="hint">FLOAT CLOCK</div><section class="content"><div class="time" id="time" aria-label="Current time"></div><div class="date" id="date"></div></section><nav class="controls"><button id="format">24 小时</button><button id="seconds">隐藏秒</button><button id="clean">纯净显示</button><button id="wake">请求常亮</button></nav></main>
+<script>
+let is24=true,seconds=false,wakeLock=null;
+const timeNode=document.querySelector('#time'),dateNode=document.querySelector('#date');
+function update(){const now=new Date();const fmt=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit',second:seconds?'2-digit':undefined,hour12:!is24});const parts=fmt.formatToParts(now),out=[];for(const p of parts){if(['hour','minute','second'].includes(p.type)){for(const ch of p.value)out.push({ch,sep:false})}else if(p.type==='literal'&&p.value.trim())out.push({ch:':',sep:true})}timeNode.replaceChildren(...out.map((item,i)=>{const el=document.createElement('span');el.className=item.sep?'separator':'digit';el.textContent=item.ch;el.style.setProperty('--dur',(5.2+(i%4)*.7)+'s');return el}));dateNode.textContent=new Intl.DateTimeFormat('zh-CN',{weekday:'long',month:'long',day:'numeric'}).format(now)}
+document.querySelector('#format').onclick=()=>{is24=!is24;document.querySelector('#format').textContent=is24?'24 小时':'12 小时';update()};
+document.querySelector('#seconds').onclick=()=>{seconds=!seconds;document.querySelector('#seconds').textContent=seconds?'隐藏秒':'显示秒';update()};
+document.querySelector('#clean').onclick=()=>document.body.classList.toggle('clean');
+document.querySelector('#wake').onclick=async()=>{try{if(!('wakeLock'in navigator)){alert('当前 iOS 浏览器不支持 Screen Wake Lock。请将自动锁定调整为更长时间。');return}if(wakeLock){await wakeLock.release();wakeLock=null;document.querySelector('#wake').textContent='请求常亮'}else{wakeLock=await navigator.wakeLock.request('screen');document.querySelector('#wake').textContent='已请求常亮'}}catch(e){alert('系统未允许保持屏幕唤醒；请检查低电量模式和 Safari 支持情况。')}};
+document.querySelector('#scene').addEventListener('dblclick',()=>document.body.classList.toggle('clean'));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')update()});update();setInterval(update,1000);
+</script></body></html>
