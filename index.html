@@ -19,8 +19,9 @@ body{min-height:100dvh;background:#000;color:#fff;font-family:-apple-system,Blin
 .scene{position:fixed;inset:0;display:grid;place-items:center;padding:env(safe-area-inset-top) 3vw env(safe-area-inset-bottom);background:#000;overflow:hidden}
 .clock{width:100%;display:grid;place-items:center}
 #clockSvg{display:block;width:min(94vw,120vh);max-height:42vh;height:auto;overflow:visible}
-.glyph{fill:none;stroke-width:25;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 2px #b9e0ff30);animation:breathe 8s ease-in-out infinite}
-.glyph:nth-of-type(3n){animation-delay:-2.3s}.glyph:nth-of-type(3n+1){animation-delay:-5.1s}
+.glyph{fill:none;stroke-width:25;stroke-linecap:round;stroke-linejoin:round;opacity:.68;mix-blend-mode:screen;filter:drop-shadow(0 0 2px #b9e0ff25)}
+.glyph path{transform-box:fill-box;transform-origin:center;animation:breathe 8s ease-in-out infinite}
+.glyph:nth-of-type(3n) path{animation-delay:-2.3s}.glyph:nth-of-type(3n+1) path{animation-delay:-5.1s}
 .glyph.c0{stroke:var(--b)}.glyph.c1{stroke:var(--a)}.glyph.c2{stroke:var(--c)}.glyph.c3{stroke:var(--d)}
 .dot{fill:var(--d);filter:drop-shadow(0 0 5px #76baff70)}
 .controls{position:absolute;z-index:4;bottom:calc(env(safe-area-inset-bottom) + 16px);left:0;right:0;display:flex;justify-content:center;gap:8px;padding:0 10px;opacity:0;pointer-events:none;transition:opacity .25s}
@@ -28,7 +29,7 @@ body.show-controls .controls{opacity:1;pointer-events:auto}
 button{border:1px solid #ffffff30;background:#151a20dd;color:#fff;border-radius:99px;padding:10px 13px;font-size:12px;backdrop-filter:blur(18px)}
 @keyframes breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1px) scale(1.006)}}
 @media(orientation:landscape){#clockSvg{width:min(88vw,120vh);max-height:58vh}}
-@media(prefers-reduced-motion:reduce){.glyph{animation:none}}
+@media(prefers-reduced-motion:reduce){.glyph path{animation:none}}
 </style>
 </head>
 <body>
@@ -58,13 +59,13 @@ function el(name,attrs){const n=document.createElementNS(NS,name);for(const [k,v
 function render(){
  const d=new Date();let h=d.getHours();if(!is24)h=h%12||12;
  const time=String(h).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+(showSeconds?':'+String(d.getSeconds()).padStart(2,'0'):'');
- const chars=[...time];const digitStep=82,colonStep=36;
- const total=chars.reduce((n,ch)=>n+(ch===':'?colonStep:digitStep),0)-4;
+ const chars=[...time];const digitStep=104,colonStep=40;
+ const total=chars.reduce((n,ch)=>n+(ch===':'?colonStep:digitStep),0)-8;
  let x=0,index=0;svg.replaceChildren();
  for(const ch of chars){
   if(ch===':'){svg.append(el('circle',{cx:x+13,cy:57,r:9,class:'dot'}),el('circle',{cx:x+13,cy:111,r:9,class:'dot'}));x+=colonStep;continue}
   const g=el('g',{class:'glyph c'+(index%4),transform:'translate('+x+' 10)'});
-  g.append(el('path',{d:paths[ch]}));svg.append(g);x+=digitStep;index++;
+  g.append(el('path',{d:paths[ch]}));svg.append(g);x+=digitStep-4;index++;
  }
  svg.setAttribute('viewBox','0 0 '+total+' 160');
 }
