@@ -10,37 +10,35 @@
 <link rel="apple-touch-icon" href="icons/float.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Float Clock</title>
-<!-- layout-fix-2026-12-16 -->
 <style>
-:root{color-scheme:dark;--a:#72baff;--b:#a3d4ff;--c:#438fe8;--d:#c1e5ff}
+:root{color-scheme:dark;--a:#7fc5ff;--b:#b4ddff;--c:#4b9bea;--d:#d5edff}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}
-body{min-height:100dvh;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+body{min-height:100dvh;color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .scene{position:fixed;inset:0;display:grid;place-items:center;padding:env(safe-area-inset-top) 3vw env(safe-area-inset-bottom);background:#000;overflow:hidden}
 .clock{width:100%;display:grid;place-items:center}
-#clockSvg{display:block;width:min(94vw,120vh);max-height:42vh;height:auto;overflow:visible}
-.glyph{fill:none;stroke-width:25;stroke-linecap:round;stroke-linejoin:round;opacity:.68;mix-blend-mode:screen;filter:drop-shadow(0 0 2px #b9e0ff25)}
-.glyph path{transform-box:fill-box;transform-origin:center;animation:breathe 8s ease-in-out infinite}
-.glyph:nth-of-type(3n) path{animation-delay:-2.3s}.glyph:nth-of-type(3n+1) path{animation-delay:-5.1s}
-.glyph.c0{stroke:var(--b)}.glyph.c1{stroke:var(--a)}.glyph.c2{stroke:var(--c)}.glyph.c3{stroke:var(--d)}
-.dot{fill:var(--d);filter:drop-shadow(0 0 5px #76baff70)}
+#clockSvg{display:block;width:min(96vw,125vh);height:auto;max-height:52vh;overflow:visible}
+.glyph{fill:none;stroke-width:39;stroke-linecap:round;stroke-linejoin:round;opacity:.74;mix-blend-mode:screen}
+.glyph.c0{stroke:var(--a)}.glyph.c1{stroke:var(--b)}.glyph.c2{stroke:var(--c)}.glyph.c3{stroke:var(--d)}
+.dot{fill:#b9e2ff;opacity:.88;filter:drop-shadow(0 0 5px #76baff65)}
+.glyph.enter{animation:roll-in .48s cubic-bezier(.2,.78,.22,1) both;transform-box:fill-box;transform-origin:center}
 .controls{position:absolute;z-index:4;bottom:calc(env(safe-area-inset-bottom) + 16px);left:0;right:0;display:flex;justify-content:center;gap:8px;padding:0 10px;opacity:0;pointer-events:none;transition:opacity .25s}
 body.show-controls .controls{opacity:1;pointer-events:auto}
 button{border:1px solid #ffffff30;background:#151a20dd;color:#fff;border-radius:99px;padding:10px 13px;font-size:12px;backdrop-filter:blur(18px)}
-@keyframes breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1px) scale(1.006)}}
-@media(orientation:landscape){#clockSvg{width:min(88vw,120vh);max-height:58vh}}
-@media(prefers-reduced-motion:reduce){.glyph path{animation:none}}
+@keyframes roll-in{0%{opacity:0;transform:translateY(24px) rotate(7deg) scale(.88);filter:blur(5px)}65%{opacity:.9;transform:translateY(-3px) rotate(-1.5deg) scale(1.025);filter:blur(0)}100%{opacity:.74;transform:translateY(0) rotate(0) scale(1);filter:none}}
+@media(orientation:landscape){#clockSvg{width:min(92vw,135vh);max-height:62vh}}
+@media(prefers-reduced-motion:reduce){.glyph.enter{animation:none}}
 </style>
 </head>
 <body>
 <main class="scene" id="scene">
-<section class="clock" aria-label="Float Clock"><svg id="clockSvg" viewBox="0 0 400 160" role="img" aria-label="当前时间" preserveAspectRatio="xMidYMid meet"></svg></section>
+<section class="clock" aria-label="Float Clock"><svg id="clockSvg" viewBox="0 0 300 160" role="img" aria-label="当前时间" preserveAspectRatio="xMidYMid meet"></svg></section>
 <nav class="controls" aria-label="时钟设置">
 <button id="format">24 小时</button><button id="seconds">显示秒</button><button id="palette">切换颜色</button><button id="wake">屏幕常亮</button>
 </nav>
 </main>
 <script>
-let is24=true,showSeconds=false,wakeLock=null,palette=0,hideTimer;
+let is24=true,showSeconds=false,wakeLock=null,palette=0,hideTimer,lastChars=[];
 const svg=document.querySelector('#clockSvg'),NS='http://www.w3.org/2000/svg';
 const paths={
 '0':'M50 15 C74 15 84 34 84 75 C84 116 73 135 50 135 C27 135 16 116 16 75 C16 34 26 15 50 15Z',
@@ -54,29 +52,33 @@ const paths={
 '8':'M50 75 C29 75 17 63 18 43 C19 24 32 14 50 14 C68 14 82 25 82 44 C82 63 70 75 50 75 C27 75 14 88 15 107 C16 126 30 137 51 137 C72 137 86 125 85 106 C84 87 71 75 50 75Z',
 '9':'M83 78 C78 91 66 99 51 99 C30 99 16 84 16 59 C16 33 30 15 52 15 C75 15 86 34 85 62 C84 96 72 123 49 135'
 };
-const palettes=[['#72baff','#a3d4ff','#438fe8','#c1e5ff'],['#9ecbff','#c2ddff','#659be8','#e0efff'],['#a4c8ff','#d0dcff','#7c91e8','#e5e8ff'],['#7dd8e8','#b2f0f4','#42a9c5','#d0fbff']];
+const palettes=[['#7fc5ff','#b4ddff','#4b9bea','#d5edff'],['#a5caff','#d4e5ff','#6f9fe9','#edf5ff'],['#a9c7ff','#d7ddff','#8295e9','#eff0ff'],['#83d9e8','#b9f0f4','#45a9c5','#e0fcff']];
 function el(name,attrs){const n=document.createElementNS(NS,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n}
-function render(){
+function makeTime(){
  const d=new Date();let h=d.getHours();if(!is24)h=h%12||12;
- const time=String(h).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+(showSeconds?':'+String(d.getSeconds()).padStart(2,'0'):'');
- const chars=[...time];const digitStep=104,colonStep=40;
- const total=chars.reduce((n,ch)=>n+(ch===':'?colonStep:digitStep),0)-8;
- let x=0,index=0;svg.replaceChildren();
- for(const ch of chars){
-  if(ch===':'){svg.append(el('circle',{cx:x+13,cy:57,r:9,class:'dot'}),el('circle',{cx:x+13,cy:111,r:9,class:'dot'}));x+=colonStep;continue}
-  const g=el('g',{class:'glyph c'+(index%4),transform:'translate('+x+' 10)'});
-  g.append(el('path',{d:paths[ch]}));svg.append(g);x+=digitStep-4;index++;
- }
- svg.setAttribute('viewBox','0 0 '+total+' 160');
+ return String(h).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+(showSeconds?':'+String(d.getSeconds()).padStart(2,'0'):'');
+}
+function render(force=false){
+ const chars=[...makeTime()];if(!force&&chars.join('')===lastChars.join(''))return;
+ svg.replaceChildren();let x=0,digitIndex=0;const step=58,colonGap=37;
+ const digitCount=chars.filter(c=>c!==':').length;
+ const width=digitCount*step+chars.filter(c=>c===':').length*colonGap+4;
+ chars.forEach((ch,i)=>{
+  if(ch===':'){svg.append(el('circle',{cx:x+11,cy:56,r:8.5,class:'dot'}),el('circle',{cx:x+11,cy:111,r:8.5,class:'dot'}));x+=colonGap;return}
+  const changed=lastChars[i]!==undefined&&lastChars[i]!==ch;
+  const g=el('g',{class:'glyph c'+(digitIndex%4)+(changed?' enter':''),transform:'translate('+x+' 10)'});
+  g.append(el('path',{d:paths[ch]}));svg.append(g);x+=step;digitIndex++;
+ });
+ svg.setAttribute('viewBox','0 0 '+width+' 160');lastChars=chars;
 }
 function setPalette(){const p=palettes[palette];['--a','--b','--c','--d'].forEach((k,i)=>document.documentElement.style.setProperty(k,p[i]));}
-document.querySelector('#format').onclick=()=>{is24=!is24;document.querySelector('#format').textContent=is24?'24 小时':'12 小时';render()};
-document.querySelector('#seconds').onclick=()=>{showSeconds=!showSeconds;document.querySelector('#seconds').textContent=showSeconds?'隐藏秒':'显示秒';render()};
+document.querySelector('#format').onclick=()=>{is24=!is24;document.querySelector('#format').textContent=is24?'24 小时':'12 小时';render(true)};
+document.querySelector('#seconds').onclick=()=>{showSeconds=!showSeconds;document.querySelector('#seconds').textContent=showSeconds?'隐藏秒':'显示秒';render(true)};
 document.querySelector('#palette').onclick=()=>{palette=(palette+1)%palettes.length;setPalette()};
 document.querySelector('#wake').onclick=async()=>{try{if(!('wakeLock'in navigator)){alert('此浏览器暂不支持屏幕常亮。');return}if(wakeLock){await wakeLock.release();wakeLock=null;document.querySelector('#wake').textContent='屏幕常亮'}else{wakeLock=await navigator.wakeLock.request('screen');document.querySelector('#wake').textContent='取消常亮'}}catch(e){alert('系统暂时不允许屏幕常亮。')}};
 function reveal(){document.body.classList.add('show-controls');clearTimeout(hideTimer);hideTimer=setTimeout(()=>document.body.classList.remove('show-controls'),3500)}
 document.querySelector('#scene').addEventListener('click',reveal);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')render()});
-render();setPalette();setInterval(render,1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')render(true)});
+render(true);setPalette();setInterval(()=>render(false),250);
 </script>
 </body></html>
