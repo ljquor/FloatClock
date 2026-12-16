@@ -1,42 +1,28 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#000000">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Float Clock">
-<link rel="apple-touch-icon" href="icons/float.svg">
-<link rel="manifest" href="manifest.webmanifest">
-<title>Float Clock</title>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Float Clock">
+<link rel="apple-touch-icon" href="icons/float.svg"><link rel="manifest" href="manifest.webmanifest"><title>Float Clock</title>
 <style>
 :root{color-scheme:dark;--a:#7fc5ff;--b:#b4ddff;--c:#4b9bea;--d:#d5edff}
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}
 body{min-height:100dvh;color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .scene{position:fixed;inset:0;display:grid;place-items:center;padding:env(safe-area-inset-top) 3vw env(safe-area-inset-bottom);background:#000;overflow:hidden}
 .clock{width:100%;display:grid;place-items:center}
-#clockSvg{display:block;width:min(96vw,125vh);height:auto;max-height:52vh;overflow:visible}
-.glyph{fill:none;stroke-width:39;stroke-linecap:round;stroke-linejoin:round;opacity:.74;mix-blend-mode:screen}
+#clockSvg{display:block;width:min(94vw,115vh);height:auto;max-height:40vh;overflow:visible}
+.glyph{fill:none;stroke-width:27;stroke-linecap:round;stroke-linejoin:round;opacity:.68;mix-blend-mode:screen}
 .glyph.c0{stroke:var(--a)}.glyph.c1{stroke:var(--b)}.glyph.c2{stroke:var(--c)}.glyph.c3{stroke:var(--d)}
-.dot{fill:#b9e2ff;opacity:.88;filter:drop-shadow(0 0 5px #76baff65)}
+.dot{fill:#b9e2ff;opacity:.9}
 .glyph.enter{animation:roll-in .48s cubic-bezier(.2,.78,.22,1) both;transform-box:fill-box;transform-origin:center}
 .controls{position:absolute;z-index:4;bottom:calc(env(safe-area-inset-bottom) + 16px);left:0;right:0;display:flex;justify-content:center;gap:8px;padding:0 10px;opacity:0;pointer-events:none;transition:opacity .25s}
 body.show-controls .controls{opacity:1;pointer-events:auto}
 button{border:1px solid #ffffff30;background:#151a20dd;color:#fff;border-radius:99px;padding:10px 13px;font-size:12px;backdrop-filter:blur(18px)}
-@keyframes roll-in{0%{opacity:0;transform:translateY(24px) rotate(7deg) scale(.88);filter:blur(5px)}65%{opacity:.9;transform:translateY(-3px) rotate(-1.5deg) scale(1.025);filter:blur(0)}100%{opacity:.74;transform:translateY(0) rotate(0) scale(1);filter:none}}
-@media(orientation:landscape){#clockSvg{width:min(92vw,135vh);max-height:62vh}}
+@keyframes roll-in{0%{opacity:0;transform:translateY(18px) rotate(5deg) scale(.92);filter:blur(3px)}65%{opacity:.82;transform:translateY(-2px) rotate(-1deg) scale(1.015);filter:blur(0)}100%{opacity:.68;transform:translateY(0) rotate(0) scale(1);filter:none}}
+@media(orientation:landscape){#clockSvg{width:min(88vw,125vh);max-height:58vh}}
 @media(prefers-reduced-motion:reduce){.glyph.enter{animation:none}}
-</style>
-</head>
-<body>
-<main class="scene" id="scene">
-<section class="clock" aria-label="Float Clock"><svg id="clockSvg" viewBox="0 0 300 160" role="img" aria-label="当前时间" preserveAspectRatio="xMidYMid meet"></svg></section>
-<nav class="controls" aria-label="时钟设置">
-<button id="format">24 小时</button><button id="seconds">显示秒</button><button id="palette">切换颜色</button><button id="wake">屏幕常亮</button>
-</nav>
-</main>
+</style></head><body>
+<main class="scene" id="scene"><section class="clock" aria-label="Float Clock"><svg id="clockSvg" viewBox="0 0 380 160" role="img" aria-label="当前时间" preserveAspectRatio="xMidYMid meet"></svg></section>
+<nav class="controls"><button id="format">24 小时</button><button id="seconds">显示秒</button><button id="palette">切换颜色</button><button id="wake">屏幕常亮</button></nav></main>
 <script>
 let is24=true,showSeconds=false,wakeLock=null,palette=0,hideTimer,lastChars=[];
 const svg=document.querySelector('#clockSvg'),NS='http://www.w3.org/2000/svg';
@@ -54,24 +40,19 @@ const paths={
 };
 const palettes=[['#7fc5ff','#b4ddff','#4b9bea','#d5edff'],['#a5caff','#d4e5ff','#6f9fe9','#edf5ff'],['#a9c7ff','#d7ddff','#8295e9','#eff0ff'],['#83d9e8','#b9f0f4','#45a9c5','#e0fcff']];
 function el(name,attrs){const n=document.createElementNS(NS,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n}
-function makeTime(){
- const d=new Date();let h=d.getHours();if(!is24)h=h%12||12;
- return String(h).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+(showSeconds?':'+String(d.getSeconds()).padStart(2,'0'):'');
-}
+function makeTime(){const d=new Date();let h=d.getHours();if(!is24)h=h%12||12;return String(h).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+(showSeconds?':'+String(d.getSeconds()).padStart(2,'0'):'')}
 function render(force=false){
  const chars=[...makeTime()];if(!force&&chars.join('')===lastChars.join(''))return;
- svg.replaceChildren();let x=0,digitIndex=0;const step=58,colonGap=37;
- const digitCount=chars.filter(c=>c!==':').length;
- const width=digitCount*step+chars.filter(c=>c===':').length*colonGap+4;
+ svg.replaceChildren();let x=8,digitIndex=0;const advance=82,colonAdvance=34;
  chars.forEach((ch,i)=>{
-  if(ch===':'){svg.append(el('circle',{cx:x+11,cy:56,r:8.5,class:'dot'}),el('circle',{cx:x+11,cy:111,r:8.5,class:'dot'}));x+=colonGap;return}
+  if(ch===':'){const cx=x+15;svg.append(el('circle',{cx,cy:55,r:7.5,class:'dot'}),el('circle',{cx,cy:108,r:7.5,class:'dot'}));x+=colonAdvance;return}
   const changed=lastChars[i]!==undefined&&lastChars[i]!==ch;
   const g=el('g',{class:'glyph c'+(digitIndex%4)+(changed?' enter':''),transform:'translate('+x+' 10)'});
-  g.append(el('path',{d:paths[ch]}));svg.append(g);x+=step;digitIndex++;
+  g.append(el('path',{d:paths[ch]}));svg.append(g);x+=advance;digitIndex++;
  });
- svg.setAttribute('viewBox','0 0 '+width+' 160');lastChars=chars;
+ const totalWidth=x+8;svg.setAttribute('viewBox','0 0 '+totalWidth+' 160');lastChars=chars;
 }
-function setPalette(){const p=palettes[palette];['--a','--b','--c','--d'].forEach((k,i)=>document.documentElement.style.setProperty(k,p[i]));}
+function setPalette(){const p=palettes[palette];['--a','--b','--c','--d'].forEach((k,i)=>document.documentElement.style.setProperty(k,p[i]))}
 document.querySelector('#format').onclick=()=>{is24=!is24;document.querySelector('#format').textContent=is24?'24 小时':'12 小时';render(true)};
 document.querySelector('#seconds').onclick=()=>{showSeconds=!showSeconds;document.querySelector('#seconds').textContent=showSeconds?'隐藏秒':'显示秒';render(true)};
 document.querySelector('#palette').onclick=()=>{palette=(palette+1)%palettes.length;setPalette()};
@@ -80,5 +61,4 @@ function reveal(){document.body.classList.add('show-controls');clearTimeout(hide
 document.querySelector('#scene').addEventListener('click',reveal);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')render(true)});
 render(true);setPalette();setInterval(()=>render(false),250);
-</script>
-</body></html>
+</script></body></html>
