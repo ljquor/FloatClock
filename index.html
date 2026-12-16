@@ -11,36 +11,35 @@
 <link rel="manifest" href="manifest.webmanifest">
 <title>Float Clock</title>
 <style>
-:root{color-scheme:dark;--ink:#000;--a:#72baff;--b:#a3d4ff;--c:#438fe8;--d:#c1e5ff}
+:root{color-scheme:dark;--a:#72baff;--b:#a3d4ff;--c:#438fe8;--d:#c1e5ff}
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--ink)}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}
 body{min-height:100dvh;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-.scene{position:fixed;inset:0;display:grid;place-items:center;padding:env(safe-area-inset-top) 1vw env(safe-area-inset-bottom);background:#000;overflow:hidden}
-.clock{width:100%;display:grid;place-items:center;transform:translateY(-1vh)}
-#clockSvg{display:block;width:min(98vw,145vh);height:auto;overflow:visible}
-.glyph{fill:none;stroke-width:25;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 1px #d6efff30);transform-box:fill-box;transform-origin:center;animation:breathe 8s ease-in-out infinite}
-.glyph:nth-child(3n){animation-delay:-2.3s}.glyph:nth-child(3n+1){animation-delay:-5.1s}
-.glyph:nth-child(odd){stroke:var(--b)}.glyph:nth-child(even){stroke:var(--a)}
+.scene{position:fixed;inset:0;display:grid;place-items:center;padding:env(safe-area-inset-top) 3vw env(safe-area-inset-bottom);background:#000;overflow:hidden}
+.clock{width:100%;display:grid;place-items:center}
+#clockSvg{display:block;width:min(94vw,120vh);max-height:42vh;height:auto;overflow:visible}
+.glyph{fill:none;stroke-width:25;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 2px #b9e0ff30);animation:breathe 8s ease-in-out infinite}
+.glyph:nth-of-type(3n){animation-delay:-2.3s}.glyph:nth-of-type(3n+1){animation-delay:-5.1s}
+.glyph.c0{stroke:var(--b)}.glyph.c1{stroke:var(--a)}.glyph.c2{stroke:var(--c)}.glyph.c3{stroke:var(--d)}
 .dot{fill:var(--d);filter:drop-shadow(0 0 5px #76baff70)}
 .controls{position:absolute;z-index:4;bottom:calc(env(safe-area-inset-bottom) + 16px);left:0;right:0;display:flex;justify-content:center;gap:8px;padding:0 10px;opacity:0;pointer-events:none;transition:opacity .25s}
 body.show-controls .controls{opacity:1;pointer-events:auto}
 button{border:1px solid #ffffff30;background:#151a20dd;color:#fff;border-radius:99px;padding:10px 13px;font-size:12px;backdrop-filter:blur(18px)}
 @keyframes breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1px) scale(1.006)}}
-@media(orientation:landscape){#clockSvg{width:min(94vw,75vh)}}
+@media(orientation:landscape){#clockSvg{width:min(88vw,120vh);max-height:58vh}}
 @media(prefers-reduced-motion:reduce){.glyph{animation:none}}
 </style>
 </head>
 <body>
 <main class="scene" id="scene">
-<section class="clock" aria-label="Float Clock"><svg id="clockSvg" viewBox="0 0 500 170" role="img" aria-label="当前时间"></svg></section>
+<section class="clock" aria-label="Float Clock"><svg id="clockSvg" viewBox="0 0 400 160" role="img" aria-label="当前时间" preserveAspectRatio="xMidYMid meet"></svg></section>
 <nav class="controls" aria-label="时钟设置">
 <button id="format">24 小时</button><button id="seconds">显示秒</button><button id="palette">切换颜色</button><button id="wake">屏幕常亮</button>
 </nav>
 </main>
 <script>
 let is24=true,showSeconds=false,wakeLock=null,palette=0,hideTimer;
-const svg=document.querySelector('#clockSvg');
-const NS='http://www.w3.org/2000/svg';
+const svg=document.querySelector('#clockSvg'),NS='http://www.w3.org/2000/svg';
 const paths={
 '0':'M50 15 C74 15 84 34 84 75 C84 116 73 135 50 135 C27 135 16 116 16 75 C16 34 26 15 50 15Z',
 '1':'M29 43 Q43 31 54 17 L54 134 M31 134 L77 134',
@@ -53,22 +52,20 @@ const paths={
 '8':'M50 75 C29 75 17 63 18 43 C19 24 32 14 50 14 C68 14 82 25 82 44 C82 63 70 75 50 75 C27 75 14 88 15 107 C16 126 30 137 51 137 C72 137 86 125 85 106 C84 87 71 75 50 75Z',
 '9':'M83 78 C78 91 66 99 51 99 C30 99 16 84 16 59 C16 33 30 15 52 15 C75 15 86 34 85 62 C84 96 72 123 49 135'
 };
-const widths={'1':72,'4':94,'7':91};
 const palettes=[['#72baff','#a3d4ff','#438fe8','#c1e5ff'],['#9ecbff','#c2ddff','#659be8','#e0efff'],['#a4c8ff','#d0dcff','#7c91e8','#e5e8ff'],['#7dd8e8','#b2f0f4','#42a9c5','#d0fbff']];
 function el(name,attrs){const n=document.createElementNS(NS,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n}
 function render(){
- const now=new Date();
- let parts=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit',...(showSeconds?{second:'2-digit'}:{}),hour12:!is24}).formatToParts(now);
- let chars=[];for(const p of parts){if(['hour','minute','second'].includes(p.type))for(const ch of p.value)chars.push(ch);else if(p.type==='literal'&&p.value.trim())chars.push(':')}
- let total=chars.reduce((sum,ch)=>sum+(ch===':'?35:(widths[ch]||100)-12),0)+12;
- let x=(500-total)/2;svg.replaceChildren();
- for(let i=0;i<chars.length;i++){
-  const ch=chars[i];
-  if(ch===':'){svg.append(el('circle',{cx:x+12,cy:59,r:10,class:'dot'}),el('circle',{cx:x+12,cy:111,r:10,class:'dot'}));x+=35;continue}
-  const g=el('g',{class:'glyph',transform:'translate('+x+' 10) scale('+(widths[ch]||100)/100+' 1)'});
-  g.append(el('path',{d:paths[ch]}));svg.append(g);x+=(widths[ch]||100)-12;
+ const d=new Date();let h=d.getHours();if(!is24)h=h%12||12;
+ const time=String(h).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+(showSeconds?':'+String(d.getSeconds()).padStart(2,'0'):'');
+ const chars=[...time];const digitStep=82,colonStep=36;
+ const total=chars.reduce((n,ch)=>n+(ch===':'?colonStep:digitStep),0)-4;
+ let x=0,index=0;svg.replaceChildren();
+ for(const ch of chars){
+  if(ch===':'){svg.append(el('circle',{cx:x+13,cy:57,r:9,class:'dot'}),el('circle',{cx:x+13,cy:111,r:9,class:'dot'}));x+=colonStep;continue}
+  const g=el('g',{class:'glyph c'+(index%4),transform:'translate('+x+' 10)'});
+  g.append(el('path',{d:paths[ch]}));svg.append(g);x+=digitStep;index++;
  }
- svg.setAttribute('viewBox','0 0 500 160');
+ svg.setAttribute('viewBox','0 0 '+total+' 160');
 }
 function setPalette(){const p=palettes[palette];['--a','--b','--c','--d'].forEach((k,i)=>document.documentElement.style.setProperty(k,p[i]));}
 document.querySelector('#format').onclick=()=>{is24=!is24;document.querySelector('#format').textContent=is24?'24 小时':'12 小时';render()};
